@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Match Game</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      text-align: center;
+      color: #333;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #status {
+      margin-bottom: 15px;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .game-container {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      grid-gap: 15px;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100px;
+      height: 100px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: transform 0.3s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .card.flipped {
+      background-color: #fff9c4;
+      transform: rotateY(180deg);
+    }
+
+    .card.matched {
+      background-color: #a5d6a7;
+      cursor: default;
+      transform: scale(0.95);
+    }
+
+    #restart {
+      margin-top: 20px;
+      background-color: #4caf50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+
+    #restart:hover {
+      background-color: #388e3c;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 Memory Match Game</h1>
+  <p id="status">Find all the matching pairs!</p>
+  <div class="game-container" id="game"></div>
+  <button id="restart">🔁 Restart Game</button>
+
+  <script>
+    const emojis = ["🍎", "🍎", "🍌", "🍌", "🍇", "🍇", "🍉", "🍉", "🍒", "🍒", "🍍", "🍍", "🥝", "🥝", "🍓", "🍓"];
+    let shuffled = emojis.sort(() => 0.5 - Math.random());
+
+    const game = document.getElementById("game");
+    const status = document.getElementById("status");
+    const restartBtn = document.getElementById("restart");
+
+    let flippedCards = [];
+    let matchedCount = 0;
+
+    function createCards() {
+      game.innerHTML = "";
+      shuffled.forEach((emoji) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.emoji = emoji;
+        card.innerHTML = "❓";
+        game.appendChild(card);
+
+        card.addEventListener("click", () => {
+          if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+          if (flippedCards.length < 2) {
+            card.classList.add("flipped");
+            card.innerHTML = emoji;
+            flippedCards.push(card);
+          }
+
+          if (flippedCards.length === 2) {
+            setTimeout(checkMatch, 600);
+          }
+        });
+      });
+    }
+
+    function checkMatch() {
+      const [card1, card2] = flippedCards;
+      if (card1.dataset.emoji === card2.dataset.emoji) {
+        card1.classList.add("matched");
+        card2.classList.add("matched");
+        matchedCount++;
+        if (matchedCount === emojis.length / 2) {
+          status.textContent = "🎉 You Win! All pairs matched!";
+        }
+      } else {
+        card1.classList.remove("flipped");
+        card2.classList.remove("flipped");
+        card1.innerHTML = "❓";
+        card2.innerHTML = "❓";
+      }
+      flippedCards = [];
+    }
+
+    restartBtn.addEventListener("click", () => {
+      matchedCount = 0;
+      flippedCards = [];
+      status.textContent = "Find all the matching pairs!";
+      shuffled = emojis.sort(() => 0.5 - Math.random());
+      createCards();
+    });
+
+    createCards();
+  </script>
+</body>
+</html>
+
